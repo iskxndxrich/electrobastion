@@ -1,0 +1,162 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="ElectrobastionUI.uss" />
+
+    <ui:VisualElement name="electrobastion-root" class="eb-root">
+        <ui:VisualElement name="gameScreen" class="screen game-screen">
+            <ui:VisualElement name="gameBackgroundArt" class="screen-art game-art image-slot" />
+
+            <ui:VisualElement class="hud hud-top">
+                <ui:VisualElement class="hud-block">
+                    <ui:Label text="Волна" class="hud-caption" />
+                    <ui:Label name="waveLabel" text="01" class="hud-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-block grow">
+                    <ui:Label text="Прочность турели" class="hud-caption" />
+                    <ui:VisualElement class="bar">
+                        <ui:VisualElement name="towerDurabilityFill" class="bar-fill durability" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement class="hud-block">
+                    <ui:Label text="Энергия" class="hud-caption" />
+                    <ui:Label name="energyLabel" text="0" class="hud-value energy" />
+                </ui:VisualElement>
+                <ui:Button name="pauseButton" text="Пауза" class="icon-command" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="hud side-panel">
+                <ui:Label text="Перки" class="panel-title" />
+                <ui:VisualElement name="hudPerkSlots" class="slot-row">
+                    <ui:VisualElement name="hudSlot0" class="perk-slot" />
+                    <ui:VisualElement name="hudSlot1" class="perk-slot" />
+                    <ui:VisualElement name="hudSlot2" class="perk-slot" />
+                </ui:VisualElement>
+                <ui:Label text="Доступные" class="panel-subtitle" />
+                <ui:VisualElement name="perkInventory" class="perk-inventory" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="action-dock">
+                <ui:Button name="energyButton" text="Бутылка энергии" class="primary-action energy-action" />
+                <ui:Button name="craftButton" text="Крафт" class="primary-action craft-action" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="prototypeActions" class="prototype-actions">
+                <ui:Button name="completeWaveButton" text="Волна завершена" />
+                <ui:Button name="damageTowerButton" text="Урон турели" />
+            </ui:VisualElement>
+
+            <ui:Label name="perkTooltip" text="" class="perk-tooltip hidden" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="mainMenuScreen" class="screen menu-screen">
+            <ui:VisualElement name="mainMenuBackgroundArt" class="screen-art menu-art image-slot" />
+            <ui:VisualElement class="menu-content">
+                <ui:VisualElement name="mainMenuLogo" class="main-menu-logo image-slot" />
+                <ui:Label text="Энергобастион" class="game-title" />
+                <ui:Label text="" class="game-subtitle" />
+                <ui:VisualElement class="menu-buttons">
+                    <ui:Button name="newGameButton" text="Новая игра" class="menu-button primary" />
+                    <ui:Button name="continueButton" text="Продолжить" class="menu-button" />
+                    <ui:Button name="settingsButton" text="Настройки" class="menu-button" />
+                    <ui:Button name="exitButton" text="Выход" class="menu-button danger" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="settingsScreen" class="screen settings-screen">
+            <ui:VisualElement name="settingsBackgroundArt" class="screen-art settings-art image-slot" />
+            <ui:VisualElement class="settings-panel">
+                <ui:Label text="Настройки" class="screen-title" />
+                <ui:Slider name="masterVolumeSlider" label="Громкость" low-value="0" high-value="1" value="0.8" />
+                <ui:Slider name="effectsVolumeSlider" label="Эффекты" low-value="0" high-value="1" value="0.75" />
+                <ui:Toggle name="fullscreenToggle" text="Полный экран" value="true" />
+                <ui:Toggle name="screenShakeToggle" text="Тряска экрана" value="true" />
+                <ui:VisualElement class="dialog-actions">
+                    <ui:Button name="settingsBackButton" text="Назад" class="menu-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pauseScreen" class="overlay-screen">
+            <ui:VisualElement class="modal pause-modal">
+                <ui:Label text="Меню паузы" class="screen-title" />
+                <ui:Button name="resumeButton" text="Продолжить" class="menu-button primary" />
+                <ui:Button name="pauseSettingsButton" text="Настройки" class="menu-button" />
+                <ui:Button name="pauseMainMenuButton" text="Главное меню" class="menu-button" />
+                <ui:Button name="pauseExitButton" text="Выход" class="menu-button danger" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="craftScreen" class="overlay-screen">
+            <ui:VisualElement class="modal craft-modal">
+                <ui:VisualElement class="modal-header">
+                    <ui:Label text="Меню крафта" class="screen-title" />
+                    <ui:Button name="craftBackButton" text="Назад" class="small-button" />
+                </ui:VisualElement>
+                <ui:Label text="Помести два одинаковых перка и потрать энергию, чтобы создать улучшение." class="modal-copy" />
+                <ui:VisualElement class="craft-board">
+                    <ui:VisualElement class="craft-column">
+                        <ui:Label text="Перки" class="panel-subtitle" />
+                        <ui:VisualElement name="craftInputSlots" class="slot-row large">
+                            <ui:VisualElement name="craftSlot0" class="perk-slot craft-slot" />
+                            <ui:VisualElement name="craftSlot1" class="perk-slot craft-slot" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="craft-arrow">
+                        <ui:Label text="+" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="craft-column">
+                        <ui:Label text="Энергия" class="panel-subtitle" />
+                        <ui:VisualElement class="energy-core image-slot">
+                            <ui:Label name="craftEnergyLabel" text="0" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="craft-arrow">
+                        <ui:Label text="=" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="craft-column">
+                        <ui:Label text="Результат" class="panel-subtitle" />
+                        <ui:VisualElement name="craftResultSlot" class="perk-slot result-slot" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="craftStatusLabel" text="Выбери два одинаковых перка." class="status-label" />
+                <ui:Button name="createCraftButton" text="Создать" class="menu-button primary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="nextWaveScreen" class="overlay-screen">
+            <ui:VisualElement class="modal next-wave-modal">
+                <ui:Label text="Волна завершена" class="screen-title" />
+                <ui:Label text="Перегруппируйся, усили перки и запускай следующую волну." class="modal-copy" />
+                <ui:VisualElement class="dialog-actions">
+                    <ui:Button name="startNextWaveButton" text="Следующая волна" class="menu-button primary" />
+                    <ui:Button name="nextWaveMainMenuButton" text="Главное меню" class="menu-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="endGameScreen" class="screen end-screen">
+            <ui:VisualElement name="endGameBackgroundArt" class="screen-art end-art image-slot" />
+            <ui:VisualElement class="end-panel">
+                <ui:Label text="Оборона разрушена" class="screen-title" />
+                <ui:Label name="endStatsLabel" text="Волн пройдено: 0" class="modal-copy" />
+                <ui:VisualElement class="dialog-actions">
+                    <ui:Button name="restartButton" text="Новая игра" class="menu-button primary" />
+                    <ui:Button name="endMainMenuButton" text="Главное меню" class="menu-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="exitConfirmScreen" class="overlay-screen">
+            <ui:VisualElement class="modal exit-modal">
+                <ui:Label text="Выход из игры" class="screen-title" />
+                <ui:Label text="Завершить текущую сессию?" class="modal-copy" />
+                <ui:VisualElement class="dialog-actions">
+                    <ui:Button name="confirmExitButton" text="Выйти" class="menu-button danger" />
+                    <ui:Button name="cancelExitButton" text="Назад" class="menu-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label name="toastLabel" text="" class="toast hidden" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,514 @@
+.eb-root {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    color: #edf6ff;
+    -unity-font-style: normal;
+    background-color: #071015;
+}
+
+.screen,
+.overlay-screen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.overlay-screen {
+    background-color: rgba(2, 6, 9, 0.70);
+    align-items: center;
+    justify-content: center;
+}
+
+.screen-art {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #071015;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+#mainMenuBackgroundArt {
+    background-image: url("Images/main_menu_background.png");
+}
+
+#mainMenuLogo {
+    background-image: url("Images/main_menu_logo.png");
+}
+
+#gameBackgroundArt {
+    background-image: url("Images/game_background.png");
+}
+
+#settingsBackgroundArt {
+    background-image: url("Images/settings_background.png");
+}
+
+#endGameBackgroundArt {
+    background-image: url("Images/end_game_background.png");
+}
+
+.image-slot {
+    border-width: 1px;
+    border-color: rgba(110, 184, 255, 0.18);
+}
+
+.menu-content {
+    position: absolute;
+    left: 70px;
+    top: 48px;
+    width: 430px;
+}
+
+.main-menu-logo {
+    width: 230px;
+    height: 100px;
+    border-width: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.game-title {
+    display: none;
+    font-size: 54px;
+    -unity-font-style: bold;
+    color: #f7fbff;
+}
+
+.game-subtitle {
+    display: none;
+    margin-top: 14px;
+    font-size: 18px;
+    white-space: normal;
+    color: #b8cadc;
+}
+
+.menu-buttons {
+    margin-top: 28px;
+    width: 380px;
+}
+
+.menu-button,
+.primary-action,
+.small-button,
+.icon-command {
+    min-height: 44px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: #40617e;
+    color: #edf6ff;
+    background-color: rgba(17, 33, 49, 0.96);
+    -unity-font-style: bold;
+}
+
+.menu-button {
+    justify-content: flex-start;
+    margin-bottom: 24px;
+    padding-left: 0;
+    font-size: 42px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.menu-button:hover,
+.primary-action:hover,
+.small-button:hover,
+.icon-command:hover {
+    background-color: #1f4f65;
+}
+
+.primary,
+.primary-action {
+    border-color: #8d6dff;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.danger {
+    border-color: #ce6c65;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.hud {
+    background-color: rgba(4, 13, 18, 0.76);
+    border-width: 1px;
+    border-color: rgba(128, 190, 246, 0.26);
+    border-radius: 6px;
+}
+
+.hud-top {
+    position: absolute;
+    left: 28px;
+    right: auto;
+    top: 24px;
+    width: 760px;
+    min-height: 74px;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 18px;
+    padding-right: 18px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.hud-block {
+    margin-right: 18px;
+}
+
+.grow {
+    flex-grow: 1;
+}
+
+.hud-caption,
+.panel-subtitle {
+    font-size: 12px;
+    color: #94aabd;
+    -unity-font-style: bold;
+}
+
+.hud-value {
+    margin-top: 2px;
+    font-size: 24px;
+    color: #ffffff;
+    -unity-font-style: bold;
+}
+
+.energy {
+    color: #f7ca63;
+}
+
+.bar {
+    margin-top: 8px;
+    height: 12px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.11);
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+}
+
+.durability {
+    background-color: #58d68d;
+}
+
+.side-panel {
+    position: absolute;
+    left: auto;
+    right: 24px;
+    top: 190px;
+    width: 160px;
+    padding: 12px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+
+.panel-title,
+.screen-title {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: #f8fbff;
+}
+
+.panel-subtitle {
+    margin-top: 16px;
+}
+
+.slot-row {
+    margin-top: 10px;
+    flex-direction: row;
+}
+
+.side-panel .slot-row {
+    flex-direction: column;
+}
+
+.slot-row.large {
+    margin-top: 12px;
+}
+
+.perk-slot {
+    width: 66px;
+    height: 66px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: rgba(130, 172, 210, 0.42);
+    background-color: rgba(13, 26, 36, 0.82);
+    align-items: center;
+    justify-content: center;
+}
+
+.craft-slot,
+.result-slot {
+    width: 92px;
+    height: 92px;
+}
+
+.perk-inventory {
+    margin-top: 10px;
+}
+
+.perk-card {
+    min-height: 64px;
+    margin-bottom: 8px;
+    padding: 8px;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: rgba(100, 166, 230, 0.34);
+    background-color: rgba(13, 32, 48, 0.92);
+    flex-direction: row;
+    align-items: center;
+}
+
+.perk-card:hover {
+    border-color: #7edcff;
+    background-color: #153c52;
+}
+
+.perk-card.compact {
+    width: 62px;
+    height: 62px;
+    min-height: 62px;
+    margin-bottom: 0;
+    padding: 4px;
+    justify-content: center;
+}
+
+.perk-art {
+    width: 40px;
+    height: 40px;
+    margin-right: 8px;
+    border-radius: 5px;
+    background-color: #28495e;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.perk-card.compact .perk-art {
+    margin-right: 0;
+}
+
+.perk-art.tesla {
+    background-image: url("Images/perk_tesla.png");
+}
+
+.perk-art.shield {
+    background-image: url("Images/perk_shield.png");
+}
+
+.perk-art.amplifier {
+    background-image: url("Images/perk_amplifier.png");
+}
+
+.perk-name {
+    font-size: 14px;
+    color: #edf6ff;
+    -unity-font-style: bold;
+}
+
+.perk-tier {
+    font-size: 11px;
+    color: #a9bdcc;
+}
+
+.upgraded {
+    border-color: #f6c85f;
+    background-color: rgba(82, 55, 18, 0.96);
+}
+
+.action-dock {
+    position: absolute;
+    right: 34px;
+    top: 600px;
+    flex-direction: column;
+}
+
+.primary-action {
+    min-width: 132px;
+    width: 132px;
+    min-height: 56px;
+    margin-left: 0;
+    margin-bottom: 8px;
+}
+
+.prototype-actions {
+    position: absolute;
+    right: 32px;
+    top: 116px;
+    width: 196px;
+}
+
+.prototype-actions Button {
+    min-height: 36px;
+    margin-bottom: 8px;
+}
+
+.settings-panel,
+.end-panel,
+.modal {
+    width: 520px;
+    padding: 24px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: rgba(125, 185, 245, 0.32);
+    background-color: rgba(8, 18, 27, 0.94);
+}
+
+.modal .menu-button,
+.settings-panel .menu-button,
+.end-panel .menu-button {
+    justify-content: center;
+    min-height: 52px;
+    padding-left: 14px;
+    border-width: 1px;
+    background-color: rgba(17, 33, 49, 0.96);
+    font-size: 20px;
+}
+
+.settings-panel,
+.end-panel {
+    position: absolute;
+    left: 7%;
+    top: 12%;
+}
+
+.modal {
+    max-width: 760px;
+}
+
+.pause-modal {
+    width: 360px;
+}
+
+.craft-modal {
+    width: 1180px;
+    min-height: 720px;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("Images/craft_tablet.png");
+    -unity-background-scale-mode: scale-to-fit;
+    border-width: 0;
+    padding-top: 110px;
+    padding-left: 210px;
+    padding-right: 210px;
+}
+
+.modal-header,
+.dialog-actions {
+    flex-direction: row;
+    align-items: center;
+}
+
+.modal-header {
+    justify-content: space-between;
+}
+
+.dialog-actions {
+    margin-top: 18px;
+}
+
+.dialog-actions .menu-button {
+    min-width: 180px;
+    margin-right: 10px;
+}
+
+.modal-copy {
+    margin-top: 12px;
+    font-size: 15px;
+    color: #bfd0dd;
+    white-space: normal;
+}
+
+.craft-board {
+    margin-top: 20px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.craft-column {
+    min-width: 160px;
+}
+
+.craft-arrow {
+    width: 46px;
+    align-items: center;
+}
+
+.craft-arrow Label {
+    font-size: 28px;
+    color: #8eabc3;
+}
+
+.energy-core {
+    width: 92px;
+    height: 92px;
+    margin-top: 12px;
+    border-radius: 46px;
+    background-color: #513f16;
+    border-color: #d3a83e;
+    align-items: center;
+    justify-content: center;
+}
+
+.energy-core Label {
+    font-size: 30px;
+    color: #ffd86d;
+    -unity-font-style: bold;
+}
+
+.status-label {
+    margin-top: 18px;
+    color: #d6e6f3;
+}
+
+.toast {
+    position: absolute;
+    right: 32px;
+    top: 116px;
+    max-width: 380px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background-color: rgba(18, 43, 56, 0.96);
+    border-width: 1px;
+    border-color: rgba(112, 212, 255, 0.42);
+    color: #f4fbff;
+    -unity-font-style: bold;
+}
+
+.perk-tooltip {
+    position: absolute;
+    left: 308px;
+    top: 116px;
+    width: 260px;
+    padding: 12px;
+    border-radius: 6px;
+    color: #edf6ff;
+    background-color: rgba(7, 15, 22, 0.94);
+    border-width: 1px;
+    border-color: rgba(125, 185, 245, 0.32);
+    white-space: normal;
+}
+
+.drag-ghost {
+    position: absolute;
+    width: 170px;
+    opacity: 0.92;
+}
+
+.hidden {
+    display: none;
+}

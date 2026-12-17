@@ -1,0 +1,36 @@
+# Normalize line endings for text sources (Unity YAML and C# are fine with LF)
+* text=auto eol=lf
+
+*.cs    text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.asset  text eol=lf
+*.meta  text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.uxml  text eol=lf
+*.uss   text eol=lf
+*.txt   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.gitignore text eol=lf
+*.gitattributes text eol=lf
+
+# Binary assets: never normalize or merge as text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.dll -text
+*.exe -text
+*.unitypackage -text
+*.ttf -text
+*.otf -text
+*.wav -text
+*.mp3 -text
+*.fbx -text
+*.psd -text
+
+# Optional: Unity's smart merge for scenes/prefabs (needs a local merge driver):
+# git config merge.unityyamlmerge.driver '"<Unity>/Editor/Data/Tools/UnityYAMLMerge.exe" merge -p %O %B %A %A'
+# *.unity  merge=unityyamlmerge
+# *.prefab merge=unityyamlmerge
