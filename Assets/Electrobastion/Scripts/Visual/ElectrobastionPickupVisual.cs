@@ -1,9 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Visual-only polish for collectible pickups (energy canister and perk cubes).
-/// The gameplay root, collider and scripts stay still; a child "Visual" hovers, turns and pulses
-/// together with its point light so loot reads clearly against the dark arena.
+/// Visual-only polish for collectible pickups. The gameplay root and collider stay still.
+/// The energy canister uses spin, bob and wobble so it levitates; perk cubes zero those
+/// fields and stay planted on the arena floor with only their emissive glow pulsing.
 /// </summary>
 [DisallowMultipleComponent]
 public sealed class ElectrobastionPickupVisual : MonoBehaviour

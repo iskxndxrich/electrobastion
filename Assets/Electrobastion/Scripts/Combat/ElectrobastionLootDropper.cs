@@ -16,14 +16,10 @@ public sealed class ElectrobastionLootDropper : MonoBehaviour
     public float groundRaycastHeight = 10f;
     public float groundRaycastDistance = 30f;
 
-    public float energyBottleGroundOffset = 0.08f;
-    public float perkGroundOffset = 0.08f;
+    public float energyBottleGroundOffset = 0.5f;
+    public float perkGroundOffset = 0.324f;
 
     public float randomHorizontalOffset = 0.75f;
-
-    [Header("Perk Drop Physics")]
-    public bool usePhysicsOnPerks = true;
-    public float randomAngularVelocity = 4f;
 
     [Header("Layers")]
     public string lootLayerName = "Loot";
@@ -60,6 +56,23 @@ public sealed class ElectrobastionLootDropper : MonoBehaviour
 
     private Vector3 GetGroundDropPosition(Vector3 approximatePosition, float yOffset)
     {
+        // Loot always rests on the arena floor. Do not let a turret, an existing pickup,
+        // or the dying enemy's collider become the surface that a cube or canister lands on.
+        Transform ground = GameObject.Find("Ground")?.transform;
+        if (ground != null)
+        {
+            Vector3 floorOrigin = ground.position;
+            Vector3 flat = approximatePosition - floorOrigin;
+            flat.y = 0f;
+            const float arenaDropRadius = 18f;
+            if (flat.sqrMagnitude > arenaDropRadius * arenaDropRadius)
+            {
+                flat = flat.normalized * arenaDropRadius;
+            }
+
+            return floorOrigin + flat + Vector3.up * yOffset;
+        }
+
         Vector3 rayStart = approximatePosition + Vector3.up * groundRaycastHeight;
 
         if (Physics.Raycast(
@@ -135,26 +148,12 @@ public sealed class ElectrobastionLootDropper : MonoBehaviour
             spawned.AddComponent<BoxCollider>();
         }
 
+        // Perks are grounded pickup cubes, not simulated bodies. Their visual bottom rests
+        // on the raycast ground point; adding gravity or spin made them clip and tumble.
         Rigidbody rb = spawned.GetComponent<Rigidbody>();
-
-        if (usePhysicsOnPerks)
+        if (rb != null)
         {
-            if (rb == null)
-            {
-                rb = spawned.AddComponent<Rigidbody>();
-            }
-
-            rb.useGravity = true;
-            rb.isKinematic = false;
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Random.onUnitSphere * randomAngularVelocity;
-        }
-        else if (rb != null)
-        {
-            rb.useGravity = false;
-            rb.isKinematic = true;
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
+            Destroy(rb);
         }
     }
 

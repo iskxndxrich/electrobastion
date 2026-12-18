@@ -55,7 +55,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 1.2962401, y: 1.2962401, z: 1.2962401}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &258187406545655019
 MonoBehaviour:
@@ -93,13 +93,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ElectrobastionPickupVisual
   visualRoot: {fileID: 8809369261109812299}
   glowLight: {fileID: 3318575879986341777}
-  spinSpeed: 10
-  bobAmplitude: 0.07
+  spinSpeed: 0
+  bobAmplitude: 0
   bobFrequency: 1.55
-  wobbleDegrees: 7
-  scalePulse: 0.035
+  wobbleDegrees: 0
+  scalePulse: 0
   lightPulse: 0.28
-  spawnPopDuration: 0.28
+  spawnPopDuration: 0
 --- !u!1 &3260631701717229481
 GameObject:
   m_ObjectHideFlags: 0

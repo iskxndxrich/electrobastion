@@ -126,10 +126,8 @@ MonoBehaviour:
   groundRaycastHeight: 10
   groundRaycastDistance: 30
   energyBottleGroundOffset: 0.5
-  perkGroundOffset: 0.2
+  perkGroundOffset: 0.32406002
   randomHorizontalOffset: 0.1
-  usePhysicsOnPerks: 1
-  randomAngularVelocity: 8
   lootLayerName: Loot
 --- !u!1001 &6103135309036146823
 PrefabInstance:

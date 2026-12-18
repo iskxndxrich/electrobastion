@@ -125,10 +125,8 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     public GameObject perk2WorldPrefab;
     public RectTransform perk1DragTemplate;
     public RectTransform perk2DragTemplate;
-    public LayerMask perkGroundLayers = Physics.DefaultRaycastLayers;
-    public float perkSpawnHeightAboveGround = 2f;
+    public float perkSpawnHeightAboveGround = 0.324f;
     public float fallbackPerkSpawnDistance = 8f;
-    public float droppedPerkAngularVelocity = 8f;
 
     [Header("Prototype")]
     public bool showPrototypeActions = true;
@@ -491,9 +489,22 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
         if (pauseScreen != null)
         {
+            // The authored pause root was a centered tablet-sized rectangle. Stretch the whole
+            // overlay, not only Dim, so the scrim covers the viewport at every aspect ratio.
+            if (pauseScreen.transform is RectTransform overlayRect)
+            {
+                overlayRect.anchorMin = Vector2.zero;
+                overlayRect.anchorMax = Vector2.one;
+                overlayRect.pivot = new Vector2(0.5f, 0.5f);
+                overlayRect.anchoredPosition = Vector2.zero;
+                overlayRect.sizeDelta = Vector2.zero;
+            }
+
             Transform dim = pauseScreen.transform.Find("Dim");
             if (dim is RectTransform dimRect)
             {
+                dimRect.anchorMin = Vector2.zero;
+                dimRect.anchorMax = Vector2.one;
                 dimRect.anchoredPosition = Vector2.zero;
                 dimRect.sizeDelta = Vector2.zero;
             }
@@ -884,17 +895,19 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
     private void UpdateGameplayFeedback()
     {
-        bool lowHealth = _hasStartedSession &&
+        // Damage belongs to live arena play only. Pause, crafting and dialogs keep the HUD
+        // underneath, so testing whether gameScreen is merely active leaked the red vignette.
+        bool inArena = _hasStartedSession && _currentScreen == ScreenState.Game;
+        bool lowHealth = inArena &&
                          _towerDurability > 0f &&
-                         _towerDurability <= towerCriticalDurabilityThreshold &&
-                         gameScreen != null && gameScreen.activeInHierarchy;
+                         _towerDurability <= towerCriticalDurabilityThreshold;
 
         _damageFlashAlpha = Mathf.MoveTowards(_damageFlashAlpha, 0f, Mathf.Max(0.01f, Time.unscaledDeltaTime) * 4f);
 
         if (damageFlashImage != null)
         {
-            float pulse = lowHealth ? 0.105f + 0.045f * Mathf.Sin(Time.unscaledTime * 4.8f) : 0f;
-            float alpha = Mathf.Clamp01(Mathf.Max(_damageFlashAlpha, pulse));
+            float pulse = lowHealth ? 0.035f + 0.025f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4.8f)) : 0f;
+            float alpha = inArena ? Mathf.Clamp01(Mathf.Max(_damageFlashAlpha, pulse)) : 0f;
             Color c = damageFlashImage.color;
             c.a = alpha;
             damageFlashImage.color = c;
@@ -2098,7 +2111,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
             return;
         }
 
-        _damageFlashAlpha = Mathf.Min(0.52f, _damageFlashAlpha + Mathf.Lerp(0.18f, 0.42f, Mathf.Clamp01(damage / 20f)));
+        _damageFlashAlpha = Mathf.Min(0.30f, _damageFlashAlpha + Mathf.Lerp(0.10f, 0.24f, Mathf.Clamp01(damage / 20f)));
         SetTowerDurability(_towerDurability - damage);
         ShakeWorldCamera();
     }
@@ -3531,6 +3544,11 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
     private void ConfigureMenuButtonVisuals()
     {
+        if (_mainMenuChoices != null)
+        {
+            return;
+        }
+
         ConfigureMenuButtonVisual(newGameButton, ElectrobastionMenuButtonVisualStyle.Default);
         ConfigureMenuButtonVisual(continueButton, ElectrobastionMenuButtonVisualStyle.Default);
         ConfigureMenuButtonVisual(settingsButton, ElectrobastionMenuButtonVisualStyle.Default);
@@ -4565,27 +4583,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
         Vector3 spawnPosition = GetWorldDropPosition(rightPanelScreenPosition);
 
-        GameObject spawned = Instantiate(prefab, spawnPosition, Quaternion.identity);
-        spawned.name = $"{item.DisplayName} World";
-
-        Rigidbody rb = spawned.GetComponent<Rigidbody>();
-        if (rb == null)
-        {
-            rb = spawned.AddComponent<Rigidbody>();
-        }
-
-        rb.useGravity = true;
-        rb.isKinematic = false;
-
-        Vector3 randomAxis = Random.onUnitSphere;
-        rb.angularVelocity = randomAxis * droppedPerkAngularVelocity;
-
-        Collider spawnedCollider = spawned.GetComponent<Collider>();
-        if (spawnedCollider == null)
-        {
-            spawned.AddComponent<BoxCollider>();
-        }
-
+        GameObject spawned = SpawnGroundedPerk(prefab, spawnPosition, item);
         ConfigureSpawnedPerkPickup(spawned, item);
 
         return true;
@@ -4730,27 +4728,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
         Vector3 spawnPosition = GetWorldDropPosition(screenPosition);
 
-        GameObject spawned = Instantiate(prefab, spawnPosition, Quaternion.identity);
-        spawned.name = $"{item.DisplayName} World";
-
-        Rigidbody rb = spawned.GetComponent<Rigidbody>();
-        if (rb == null)
-        {
-            rb = spawned.AddComponent<Rigidbody>();
-        }
-
-        rb.useGravity = true;
-        rb.isKinematic = false;
-
-        Vector3 randomAxis = Random.onUnitSphere;
-        rb.angularVelocity = randomAxis * droppedPerkAngularVelocity;
-
-        Collider spawnedCollider = spawned.GetComponent<Collider>();
-        if (spawnedCollider == null)
-        {
-            spawned.AddComponent<BoxCollider>();
-        }
-
+        GameObject spawned = SpawnGroundedPerk(prefab, spawnPosition, item);
         ConfigureSpawnedPerkPickup(spawned, item);
 
         _hudPerks[sourceIndex] = null;
@@ -4762,28 +4740,71 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
     private Vector3 GetWorldDropPosition(Vector2 screenPosition)
     {
+        Transform ground = GameObject.Find("Ground")?.transform;
+        Vector3 floorOrigin = ground != null ? ground.position : Vector3.zero;
+
+        // Intersect the arena floor plane, not whatever collider sits under the cursor.
+        // A raycast against the turret or another cube previously placed a perk in mid-air.
         Camera camera = worldCamera != null ? worldCamera : Camera.main;
-
-        if (camera == null)
+        if (camera != null)
         {
-            return Vector3.up * perkSpawnHeightAboveGround;
+            Ray ray = camera.ScreenPointToRay(screenPosition);
+            Plane floor = new(Vector3.up, floorOrigin);
+            if (floor.Raycast(ray, out float distance) && distance >= 0f && distance <= 1000f)
+            {
+                Vector3 point = ray.GetPoint(distance);
+                point.y = floorOrigin.y + perkSpawnHeightAboveGround;
+                return ClampToArena(point, floorOrigin);
+            }
+
+            Vector3 flatForward = camera.transform.forward;
+            flatForward.y = 0f;
+            if (flatForward.sqrMagnitude > 0.001f)
+            {
+                flatForward.Normalize();
+                Vector3 fallback = floorOrigin + flatForward * fallbackPerkSpawnDistance;
+                fallback.y = floorOrigin.y + perkSpawnHeightAboveGround;
+                return ClampToArena(fallback, floorOrigin);
+            }
         }
 
-        Ray ray = camera.ScreenPointToRay(screenPosition);
+        return floorOrigin + Vector3.up * perkSpawnHeightAboveGround;
+    }
 
-        if (Physics.Raycast(
-            ray,
-            out RaycastHit hit,
-            1000f,
-            perkGroundLayers,
-            QueryTriggerInteraction.Ignore))
+    private static Vector3 ClampToArena(Vector3 point, Vector3 floorOrigin)
+    {
+        const float arenaDropRadius = 17f;
+        Vector3 offset = point - floorOrigin;
+        float heightAboveFloor = offset.y;
+        offset.y = 0f;
+        if (offset.sqrMagnitude > arenaDropRadius * arenaDropRadius)
         {
-            return hit.point + Vector3.up * perkSpawnHeightAboveGround;
+            offset = offset.normalized * arenaDropRadius;
+            point = floorOrigin + offset;
+            point.y = floorOrigin.y + heightAboveFloor;
         }
 
-        return camera.transform.position +
-               camera.transform.forward * fallbackPerkSpawnDistance +
-               Vector3.up * perkSpawnHeightAboveGround;
+        return point;
+    }
+
+    private static GameObject SpawnGroundedPerk(GameObject prefab, Vector3 groundPosition, PerkItem item)
+    {
+        GameObject spawned = Instantiate(prefab, groundPosition, Quaternion.identity);
+        spawned.name = $"{item.DisplayName} World";
+        // Perk cubes rest where they are placed. They are clickable through their collider,
+        // not simulated bodies; tumbling and bouncing made them clip through the floor.
+        Rigidbody rb = spawned.GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            Destroy(rb);
+        }
+
+        if (spawned.GetComponent<Collider>() == null)
+        {
+            spawned.AddComponent<BoxCollider>();
+        }
+
+        return spawned;
     }
 
     private GameObject GetWorldPrefabForPerk(string id)
@@ -5020,15 +5041,25 @@ public sealed class ElectrobastionMenuButtonVisual : MonoBehaviour, IPointerEnte
             return;
         }
 
-        _selectionMarker = new GameObject("Selection Bolt", typeof(Image)).GetComponent<Image>();
-        RectTransform marker = _selectionMarker.rectTransform;
-        marker.SetParent(transform, false);
-        marker.anchorMin = marker.anchorMax = new Vector2(0f, 0.5f);
-        marker.pivot = new Vector2(0f, 0.5f);
-        marker.anchoredPosition = new Vector2(1f, 0f);
-        marker.sizeDelta = new Vector2(28f, 43f);
+        if (_selectionMarker == null)
+        {
+            Transform existing = transform.Find("Selection Bolt");
+            _selectionMarker = existing != null ? existing.GetComponent<Image>() : null;
+        }
+
+        if (_selectionMarker == null)
+        {
+            _selectionMarker = new GameObject("Selection Bolt", typeof(Image)).GetComponent<Image>();
+            RectTransform marker = _selectionMarker.rectTransform;
+            marker.SetParent(transform, false);
+            marker.anchorMin = marker.anchorMax = new Vector2(0f, 0.5f);
+            marker.pivot = new Vector2(0f, 0.5f);
+            marker.anchoredPosition = new Vector2(1f, 0f);
+            marker.sizeDelta = new Vector2(28f, 43f);
+            _selectionMarker.raycastTarget = false;
+        }
+
         _selectionMarker.sprite = sprite;
-        _selectionMarker.raycastTarget = false;
         ApplyVisual();
     }
 
