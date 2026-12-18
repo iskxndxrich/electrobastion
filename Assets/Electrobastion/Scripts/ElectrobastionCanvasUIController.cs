@@ -3583,8 +3583,9 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
             return;
         }
 
-        bool settingsOpen = _currentScreen == ScreenState.Settings && _settingsReturnScreen == ScreenState.MainMenu;
-        ElectrobastionMenuButtonVisual highlight = settingsOpen ? _mainMenuChoices[2] : _mainMenuChoices[0];
+        // No choice is highlighted by default. A highlight comes only from an explicit
+        // hover or keyboard/gamepad selection.
+        ElectrobastionMenuButtonVisual highlight = null;
         GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
         foreach (ElectrobastionMenuButtonVisual choice in _mainMenuChoices)
         {
@@ -3712,9 +3713,26 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         _currentScreen = ScreenState.MainMenu;
         SetGameplayPaused(false);
         SetScreen(mainMenuScreen);
+        ResetMainMenuInteraction();
         SetGameObjectActive(continueButton == null ? null : continueButton.gameObject, _hasStartedSession);
         UpdateCraftButtonState();
         UpdateEnergyBadgePulse();
+    }
+
+    private void ResetMainMenuInteraction()
+    {
+        if (_mainMenuChoices != null)
+        {
+            foreach (ElectrobastionMenuButtonVisual choice in _mainMenuChoices)
+            {
+                choice?.ResetInteractionState();
+            }
+        }
+
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
     }
 
     private void ShowGame()
@@ -5069,10 +5087,27 @@ public sealed class ElectrobastionMenuButtonVisual : MonoBehaviour, IPointerEnte
         ApplyVisual();
     }
 
-    public void OnPointerExit(PointerEventData eventData)
+    public void ResetInteractionState()
     {
         _hasPointer = false;
         _pressed = false;
+        _activeHighlight = false;
+        ApplyVisual();
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        bool leftButton = _hasPointer;
+        _hasPointer = false;
+        _pressed = false;
+        // A mouse click can leave the button selected after the pointer leaves it.
+        // Drop that selection so the visual does not stay highlighted. Keyboard
+        // selection never sets _hasPointer, so it is left intact.
+        if (leftButton && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+
         ApplyVisual();
     }
 
