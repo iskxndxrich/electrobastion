@@ -88,6 +88,10 @@ public sealed class ElectrobastionPerkPickup : MonoBehaviour
 
         _collected = true;
         ClearHover();
+        Color burstColor = perkId == "perk2"
+            ? new Color(0.12f, 0.75f, 1f, 1f)
+            : new Color(1f, 0.42f, 0.12f, 1f);
+        ElectrobastionVfx.PlayPickupBurst(transform.position, burstColor);
         gameObject.SetActive(false);
     }
 

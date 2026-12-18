@@ -30,11 +30,12 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
 
     [Header("Muzzle Flash")]
     public bool showMuzzleFlash = true;
-    public Color muzzleFlashInnerColor = new(1f, 0.65f, 1f, 1f);
-    public Color muzzleFlashOuterColor = new(0.28f, 0.55f, 1f, 0.9f);
-    public float muzzleFlashSize = 0.5f;
-    public int muzzleFlashBurstCount = 16;
-    public float muzzleFlashLifetime = 0.32f;
+    public Transform visualMuzzle;
+    public Color muzzleFlashInnerColor = new(0.933f, 0.565f, 1f, 1f);
+    public Color muzzleFlashOuterColor = new(0.545f, 0.259f, 1f, 0.9f);
+    public float muzzleFlashSize = 0.18f;
+    public int muzzleFlashBurstCount = 7;
+    public float muzzleFlashLifetime = 0.095f;
 
     private float _nextFireTime;
     private Material _muzzleFlashMaterial;
@@ -320,7 +321,7 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
         }
 
         projectile.Initialize(direction, projectileSpeed, projectileLifetime, projectileDamage);
-        PlayMuzzleFlash(origin, direction);
+        PlayMuzzleFlash(visualMuzzle != null ? visualMuzzle : origin, direction);
     }
 
     private void PlayMuzzleFlash(Transform origin, Vector3 direction)
@@ -343,23 +344,24 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
         main.loop = false;
         main.playOnAwake = false;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.startLifetime = new ParticleSystem.MinMaxCurve(0.08f, 0.16f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(2.25f, 4.75f);
-        main.startSize = new ParticleSystem.MinMaxCurve(muzzleFlashSize * 0.35f, muzzleFlashSize);
-        main.startRotation = new ParticleSystem.MinMaxCurve(-0.8f, 0.8f);
-        main.startColor = new ParticleSystem.MinMaxGradient(muzzleFlashInnerColor, muzzleFlashOuterColor);
-        main.maxParticles = 48;
+        float size = Mathf.Max(0.06f, muzzleFlashSize);
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.045f, 0.095f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(2.8f, 4.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(size * 0.45f, size);
+        main.startRotation = new ParticleSystem.MinMaxCurve(-0.35f, 0.35f);
+        main.startColor = Color.white;
+        main.maxParticles = 24;
 
         ParticleSystem.EmissionModule emission = particles.emission;
         emission.rateOverTime = 0f;
         emission.SetBursts(new[]
         {
-            new ParticleSystem.Burst(0f, (short)Mathf.Clamp(muzzleFlashBurstCount, 1, 48))
+            new ParticleSystem.Burst(0f, (short)Mathf.Clamp(muzzleFlashBurstCount, 1, 24))
         });
 
         ParticleSystem.ShapeModule shape = particles.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
-        shape.angle = 14f;
+        shape.angle = 10f;
         shape.radius = 0.035f;
         shape.length = 0.35f;
 
@@ -384,11 +386,22 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
 
         ParticleSystemRenderer particleRenderer = particles.GetComponent<ParticleSystemRenderer>();
         particleRenderer.renderMode = ParticleSystemRenderMode.Stretch;
-        particleRenderer.lengthScale = 2.6f;
-        particleRenderer.velocityScale = 0.35f;
+        particleRenderer.lengthScale = 1.1f;
+        particleRenderer.velocityScale = 0.07f;
         particleRenderer.maxParticleSize = 1f;
         particleRenderer.sortingFudge = 1f;
-        particleRenderer.sharedMaterial = GetMuzzleFlashMaterial();
+        particleRenderer.sharedMaterial = ElectrobastionVfx.SharedSparkMaterial ?? GetMuzzleFlashMaterial();
+
+        Light flashLight = flashObject.AddComponent<Light>();
+        flashLight.type = LightType.Point;
+        flashLight.color = Color.Lerp(muzzleFlashInnerColor, muzzleFlashOuterColor, 0.35f);
+        flashLight.intensity = 10f;
+        flashLight.range = 3.6f;
+        flashLight.shadows = LightShadows.None;
+        flashLight.renderMode = LightRenderMode.ForcePixel;
+        ElectrobastionFadeLight fade = flashObject.AddComponent<ElectrobastionFadeLight>();
+        fade.peakIntensity = 10f;
+        fade.lifetime = 0.075f;
 
         particles.Play();
         Destroy(flashObject, Mathf.Max(0.2f, muzzleFlashLifetime));

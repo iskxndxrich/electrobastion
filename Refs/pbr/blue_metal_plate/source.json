@@ -1,0 +1,56 @@
+{
+  "id": "blue_metal_plate",
+  "name": "Blue Metal Plate",
+  "authors": "Rob Tuytel",
+  "license": "CC0 1.0 (public domain) — https://polyhaven.com/license",
+  "page": "https://polyhaven.com/a/blue_metal_plate",
+  "downloaded": "2026-12-18",
+  "resolution": "1k",
+  "format": "jpg",
+  "maps": [
+    {
+      "map": "Diffuse",
+      "file": "blue_metal_plate_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_diff_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "bytes": 395923,
+      "sha256": "a0162bffce47d4a35613a12af22571b28c18412dc5805cbb69eac343554ef750"
+    },
+    {
+      "map": "nor_gl",
+      "file": "blue_metal_plate_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_nor_gl_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "bytes": 238025,
+      "sha256": "970f0273c9e2e3b4fc8338bfd58a28c413b70ac4d1734d9dc8a136724bde56e6"
+    },
+    {
+      "map": "Rough",
+      "file": "blue_metal_plate_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_rough_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "bytes": 402450,
+      "sha256": "37168cf57144db28dd0743dab47fbebc09147fac919d5e2b5610b069c0b13a46"
+    },
+    {
+      "map": "AO",
+      "file": "blue_metal_plate_ao_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/blue_metal_plate/blue_metal_plate_ao_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "bytes": 30648,
+      "sha256": "453e4eb26a20b185ada77b9719037fd6e5f3fc81766cf439c785e6a17f594d7b"
+    }
+  ]
+}

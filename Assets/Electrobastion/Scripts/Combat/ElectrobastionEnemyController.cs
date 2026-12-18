@@ -18,6 +18,7 @@ public sealed class ElectrobastionEnemyController : MonoBehaviour
 
     private Transform _target;
     private ElectrobastionCanvasUIController _uiController;
+    private ElectrobastionEnemyFeedback _feedback;
     private int _health;
     private bool _isDead;
     private float _nextDamageTime;
@@ -36,6 +37,12 @@ public sealed class ElectrobastionEnemyController : MonoBehaviour
         if (lootDropper == null)
         {
             lootDropper = GetComponent<ElectrobastionLootDropper>();
+        }
+
+        _feedback = GetComponent<ElectrobastionEnemyFeedback>();
+        if (_feedback == null)
+        {
+            _feedback = gameObject.AddComponent<ElectrobastionEnemyFeedback>();
         }
     }
 
@@ -124,7 +131,11 @@ public sealed class ElectrobastionEnemyController : MonoBehaviour
         if (_health <= 0)
         {
             Die();
+            return;
         }
+
+        _feedback?.Flash(1f);
+        ElectrobastionVfx.PlayHit(transform.position + Vector3.up * 0.72f);
     }
 
     private void Die()
@@ -135,6 +146,9 @@ public sealed class ElectrobastionEnemyController : MonoBehaviour
         }
 
         _isDead = true;
+
+        _feedback?.Flash(1f);
+        ElectrobastionVfx.PlayEnemyDeath(transform.position + Vector3.up * 0.6f);
 
         if (lootDropper != null)
         {

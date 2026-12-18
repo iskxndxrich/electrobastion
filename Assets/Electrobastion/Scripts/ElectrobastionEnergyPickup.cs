@@ -93,6 +93,7 @@ public sealed class ElectrobastionEnergyPickup : MonoBehaviour
         }
 
         _collected = true;
+        ElectrobastionVfx.PlayPickupBurst(transform.position, new Color(0.12f, 0.68f, 1f, 1f));
         gameObject.SetActive(false);
 
         return true;

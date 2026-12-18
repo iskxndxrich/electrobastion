@@ -177,7 +177,7 @@ public sealed class ElectrobastionRoundController : MonoBehaviour
         }
         else
         {
-            Debug.Log("Раунд окончен.");
+            Debug.Log("Р Р°СѓРЅРґ РѕРєРѕРЅС‡РµРЅ.");
         }
     }
 

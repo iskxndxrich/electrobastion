@@ -60,17 +60,19 @@ Shader "Hidden/Electrobastion/UIBackgroundBlur"
 
             fixed4 frag(v2f input) : SV_Target
             {
-                float2 offset = float2(_BlurSize, _BlurSize);
-
-                fixed4 color = tex2D(_MainTex, input.texcoord) * 0.20;
-                color += tex2D(_MainTex, input.texcoord + float2(offset.x, 0)) * 0.12;
-                color += tex2D(_MainTex, input.texcoord - float2(offset.x, 0)) * 0.12;
-                color += tex2D(_MainTex, input.texcoord + float2(0, offset.y)) * 0.12;
-                color += tex2D(_MainTex, input.texcoord - float2(0, offset.y)) * 0.12;
-                color += tex2D(_MainTex, input.texcoord + offset) * 0.08;
-                color += tex2D(_MainTex, input.texcoord - offset) * 0.08;
-                color += tex2D(_MainTex, input.texcoord + float2(offset.x, -offset.y)) * 0.08;
-                color += tex2D(_MainTex, input.texcoord + float2(-offset.x, offset.y)) * 0.08;
+                static const float w[5] = { 0.06136, 0.24477, 0.38774, 0.24477, 0.06136 };
+                float2 step = float2(_BlurSize * 0.85, _BlurSize * 0.85);
+                float4 color = 0;
+                [unroll]
+                for (int j = 0; j < 5; j++)
+                {
+                    [unroll]
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float2 offset = float2((i - 2) * step.x, (j - 2) * step.y);
+                        color += tex2D(_MainTex, input.texcoord + offset) * (w[i] * w[j]);
+                    }
+                }
 
                 return color * input.color;
             }

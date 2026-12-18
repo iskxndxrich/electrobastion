@@ -1,0 +1,67 @@
+{
+  "id": "metal_plate",
+  "name": "Metal Plate",
+  "authors": "Rob Tuytel",
+  "license": "CC0 1.0 (public domain) — https://polyhaven.com/license",
+  "page": "https://polyhaven.com/a/metal_plate",
+  "downloaded": "2026-12-18",
+  "resolution": "1k",
+  "format": "jpg",
+  "maps": [
+    {
+      "map": "Diffuse",
+      "file": "metal_plate_diff_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_diff_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "bytes": 692234,
+      "sha256": "c6b6739eac2c75ccc898e753d7833df24eafbdb9aa92fb6eabfb92abd1a680a5"
+    },
+    {
+      "map": "nor_gl",
+      "file": "metal_plate_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_nor_gl_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "bytes": 770307,
+      "sha256": "994f851a84d52b51e97906021a1b7070ee6eac9a789fef041132268de47d8e6b"
+    },
+    {
+      "map": "Rough",
+      "file": "metal_plate_rough_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_rough_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "bytes": 775206,
+      "sha256": "756308485ce742a52831453c296452f48cf0adead7d85adfffd34c08dce23ec1"
+    },
+    {
+      "map": "AO",
+      "file": "metal_plate_ao_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_ao_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "bytes": 565996,
+      "sha256": "715f90d663af5366ff7839369161b6ad42786aed5f3fc1409ba20fa635aaeacd"
+    },
+    {
+      "map": "Displacement",
+      "file": "metal_plate_disp_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/metal_plate/metal_plate_disp_1k.jpg",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L",
+      "bytes": 377563,
+      "sha256": "8f5fc87e847016525f46f607044604e3bae1b69eb7d6ac801f739a1ebcb78f80"
+    }
+  ]
+}
