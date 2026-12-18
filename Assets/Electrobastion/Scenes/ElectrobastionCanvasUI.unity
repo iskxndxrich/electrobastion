@@ -570,7 +570,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: ca0dc4c556f958a449425a82c3b06893, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1408,7 +1408,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 24b64855394ce8743a826f73396b02de, type: 3}
-    m_FontSize: 77
+    m_FontSize: 65
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -1487,7 +1487,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 24b64855394ce8743a826f73396b02de, type: 3}
-    m_FontSize: 77
+    m_FontSize: 65
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -2319,7 +2319,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 6}
+  m_AnchoredPosition: {x: -4, y: 0}
   m_SizeDelta: {x: 97.349, y: 96.4951}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &555613166
@@ -2936,6 +2936,8 @@ MonoBehaviour:
   cancelExitButton: {fileID: 1175796479}
   menuBackButtonSprite: {fileID: 21300000, guid: be2badd4ed6123c4b8cbc9e2e120f0be, type: 3}
   menuBackButtonHoverSprite: {fileID: 21300000, guid: 9460f42d7b9d25e4d992a4469fa32c5e, type: 3}
+  menuSelectionBolt: {fileID: 21300000, guid: c0fe8b177d1980b479c14008b2825549, type: 3}
+  craftHintArrow: {fileID: 21300000, guid: 39caef0edca943b4184bd4a6a6bc8e08, type: 3}
   craftButtonInactiveSprite: {fileID: 21300000, guid: 9132175b1c92ee042a4a9db14c0ffafe, type: 3}
   craftButtonOpenSprite: {fileID: 21300000, guid: 9e5ad4b42b155c44188dafa4bedaa83c, type: 3}
   craftButtonOpenHoverSprite: {fileID: 21300000, guid: f89f844e189d6f84595f66d84b405078, type: 3}
@@ -2949,7 +2951,7 @@ MonoBehaviour:
   towerDurabilityFillImage: {fileID: 156773675}
   towerDurabilityLabel: {fileID: 1871736554}
   towerCriticalDurabilityThreshold: 25
-  towerDurabilityFillColor: {r: 1, g: 0.43, b: 0.025, a: 1}
+  towerDurabilityFillColor: {r: 1, g: 0.42, b: 0, a: 1}
   towerDurabilityCriticalFillColor: {r: 1, g: 0.05, b: 0.02, a: 0.98}
   craftEnergyLabel: {fileID: 1717776397}
   craftStatusLabel: {fileID: 0}
@@ -3577,8 +3579,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 70.161865, y: -470.8}
-  m_SizeDelta: {x: 638.639, y: 99.69}
+  m_AnchoredPosition: {x: 109, y: -498}
+  m_SizeDelta: {x: 372, y: 87}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &911144400
 GameObject:
@@ -3997,7 +3999,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 96b36c0a7154ace4eb176aebf3220933, type: 3}
+    m_Font: {fileID: 12800000, guid: 24b64855394ce8743a826f73396b02de, type: 3}
     m_FontSize: 65
     m_FontStyle: 0
     m_BestFit: 0
@@ -4206,10 +4208,10 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: 4f5e9f2dee8976f46ac05f13de36fd43, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
+    x: 0.075
+    y: 0.11
+    width: 0.76
+    height: 0.87
 --- !u!222 &985459224
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4466,8 +4468,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 70, y: -50}
-  m_SizeDelta: {x: 358.261, y: 163.554}
+  m_AnchoredPosition: {x: 100, y: -83}
+  m_SizeDelta: {x: 371, y: 175}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1030035947
 MonoBehaviour:
@@ -6418,8 +6420,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 70.161865, y: -361.43945}
-  m_SizeDelta: {x: 638.639, y: 99.69}
+  m_AnchoredPosition: {x: 109, y: -404}
+  m_SizeDelta: {x: 372, y: 87}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1344537788
 MonoBehaviour:
@@ -7512,8 +7514,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 70.161865, y: -263.63818}
-  m_SizeDelta: {x: 638.639, y: 99.69}
+  m_AnchoredPosition: {x: 109, y: -310}
+  m_SizeDelta: {x: 372, y: 87}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1659464979
 MonoBehaviour:
@@ -8631,7 +8633,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 12800000, guid: 24b64855394ce8743a826f73396b02de, type: 3}
-    m_FontSize: 77
+    m_FontSize: 65
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -8843,7 +8845,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 534, y: -3}
+  m_AnchoredPosition: {x: 528, y: -1}
   m_SizeDelta: {x: 260, y: 72}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &1871736553
@@ -9343,8 +9345,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 1.5, y: -3}
-  m_SizeDelta: {x: -53, y: -38}
+  m_AnchoredPosition: {x: -0.5, y: -1}
+  m_SizeDelta: {x: -49, y: -38}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2110652758
 MonoBehaviour:

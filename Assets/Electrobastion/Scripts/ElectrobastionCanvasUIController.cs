@@ -78,6 +78,8 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     [Header("Menu Button Sprites")]
     public Sprite menuBackButtonSprite;
     public Sprite menuBackButtonHoverSprite;
+    public Sprite menuSelectionBolt;
+    public Sprite craftHintArrow;
 
     [Header("Craft Button Sprites")]
     public Sprite craftButtonInactiveSprite;
@@ -241,9 +243,11 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     private Texture2D _settingsGameBackdropTexture;
     private bool _settingsBackdropReferencesResolved;
     private bool _isCraftButtonHovering;
-    private RectTransform _craftButtonInactiveHintPanel;
-    private Text _craftButtonInactiveHintArrow;
-    private Text _craftButtonInactiveHintText;
+    private RectTransform _craftButtonHintPanel;
+    private RectTransform _craftButtonHintArrow;
+    private Text _craftButtonHintText;
+    private RectTransform _waveWordRect;
+    private ElectrobastionMenuButtonVisual[] _mainMenuChoices;
     private RectTransform _perkTooltipPanel;
     private RawImage _perkTooltipIcon;
     private Text _perkTooltipDescription;
@@ -345,6 +349,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
         UpdateEnergyBottleDrag();
         UpdateGameplayFeedback();
+        UpdateMainMenuSelection();
 
 #if ENABLE_INPUT_SYSTEM
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -404,23 +409,22 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         if (waveLabel != null)
         {
             RectTransform waveRect = waveLabel.rectTransform;
-            waveRect.anchoredPosition = new Vector2(-36f, -28f);
-            waveRect.sizeDelta = new Vector2(62f, 60f);
-            waveLabel.alignment = TextAnchor.MiddleCenter;
-            EnableTextBestFit(waveLabel, 30, 48, true);
+            waveRect.anchoredPosition = new Vector2(-40f, -31f);
+            waveRect.sizeDelta = new Vector2(114f, 66f);
+            waveLabel.alignment = TextAnchor.MiddleRight;
+            EnableTextBestFit(waveLabel, 36, 52, true);
 
             Transform waveWord = waveLabel.transform.parent != null ? waveLabel.transform.parent.Find("Wave Word") : null;
-            RectTransform waveWordRect = waveWord as RectTransform;
-            if (waveWordRect != null)
+            _waveWordRect = waveWord as RectTransform;
+            if (_waveWordRect != null)
             {
-                waveWordRect.anchoredPosition = new Vector2(-102f, -42f);
-                waveWordRect.sizeDelta = new Vector2(100f, 38f);
-                Text waveWordText = waveWordRect.GetComponent<Text>();
+                _waveWordRect.sizeDelta = new Vector2(120f, 44f);
+                Text waveWordText = _waveWordRect.GetComponent<Text>();
                 if (waveWordText != null)
                 {
                     waveWordText.alignment = TextAnchor.MiddleRight;
-                    waveWordText.color = new Color(0.753f, 0.831f, 0.910f, 1f);
-                    EnableTextBestFit(waveWordText, 20, 26, true);
+                    waveWordText.color = Color.white;
+                    EnableTextBestFit(waveWordText, 22, 29, true);
                 }
             }
         }
@@ -431,13 +435,13 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
             energyRect.anchorMin = new Vector2(0.5f, 0f);
             energyRect.anchorMax = new Vector2(0.5f, 0f);
             energyRect.pivot = new Vector2(0.5f, 0f);
-            energyRect.anchoredPosition = new Vector2(-6f, 28f);
+            energyRect.anchoredPosition = new Vector2(-11f, 24f);
             energyRect.sizeDelta = new Vector2(96f, 48f);
             energyLabel.alignment = TextAnchor.MiddleRight;
-            EnableTextBestFit(energyLabel, 26, 40, true);
+            EnableTextBestFit(energyLabel, 25, 44, true);
         }
 
-        EnableTextBestFit(towerDurabilityLabel, 24, 32, true);
+        EnableTextBestFit(towerDurabilityLabel, 26, 36, true);
         EnableTextBestFit(endStatsLabel, 30, 40, true);
         ConfigureScreenLayoutTweaks();
     }
@@ -462,7 +466,8 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
                 continue;
             }
 
-            int max = Mathf.Clamp(label.fontSize > 0 ? label.fontSize : 32, 16, 60);
+            bool isMainMenuChoice = button == newGameButton || button == continueButton || button == settingsButton || button == exitButton;
+            int max = Mathf.Clamp(label.fontSize > 0 ? label.fontSize : 32, 16, isMainMenuChoice ? 72 : 60);
             EnableTextBestFit(label, Mathf.Max(14, Mathf.RoundToInt(max * 0.62f)), max, true);
         }
     }
@@ -1286,7 +1291,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         if (_currentScreen == ScreenState.Craft)
         {
             _isCraftButtonHovering = false;
-            SetCraftButtonInactiveHintVisible(false);
+            SetCraftButtonHintVisible(false);
             craftButton.interactable = true;
             if (IsCraftReadyToConfirm())
             {
@@ -1311,7 +1316,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         craftButton.interactable = _hasStartedSession && _currentScreen == ScreenState.Game;
         SetButtonText(craftButton, "КРАФТ");
         ApplyCraftButtonVisualState(canOpenCraft ? CraftButtonVisualState.Open : CraftButtonVisualState.Inactive);
-        UpdateCraftButtonInactiveHintVisibility();
+        UpdateCraftButtonHintVisibility();
     }
 
     private bool IsCraftReadyToConfirm()
@@ -1453,48 +1458,50 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     public void HandleCraftButtonPointerEnter()
     {
         _isCraftButtonHovering = true;
-        UpdateCraftButtonInactiveHintVisibility();
+        UpdateCraftButtonHintVisibility();
     }
 
     public void HandleCraftButtonPointerExit()
     {
         _isCraftButtonHovering = false;
-        SetCraftButtonInactiveHintVisible(false);
+        SetCraftButtonHintVisible(false);
     }
 
-    private void UpdateCraftButtonInactiveHintVisibility()
+    private void UpdateCraftButtonHintVisibility()
     {
-        SetCraftButtonInactiveHintVisible(
+        SetCraftButtonHintVisible(
             _isCraftButtonHovering &&
             _hasStartedSession &&
-            _currentScreen == ScreenState.Game &&
-            !CanOpenCraftFromHud());
+            _currentScreen == ScreenState.Game);
     }
 
-    private void SetCraftButtonInactiveHintVisible(bool visible)
+    private void SetCraftButtonHintVisible(bool visible)
     {
         if (!visible)
         {
-            SetGameObjectActive(_craftButtonInactiveHintPanel == null ? null : _craftButtonInactiveHintPanel.gameObject, false);
+            SetGameObjectActive(_craftButtonHintPanel == null ? null : _craftButtonHintPanel.gameObject, false);
             return;
         }
 
-        EnsureCraftButtonInactiveHintView();
-        if (_craftButtonInactiveHintText != null)
+        EnsureCraftButtonHintView();
+        if (_craftButtonHintText == null)
         {
-            string reason = GetHudCraftBlockReason();
-            _craftButtonInactiveHintText.text = string.IsNullOrEmpty(reason)
-                ? "Помести два перка в слоты перед крафтом."
-                : reason;
+            return;
         }
 
-        PositionCraftButtonInactiveHint();
-        SetGameObjectActive(_craftButtonInactiveHintPanel == null ? null : _craftButtonInactiveHintPanel.gameObject, true);
+        bool available = CanOpenCraftFromHud();
+        _craftButtonHintText.text = available
+            ? "Открыть меню крафта"
+            : "Для крафта все слоты должны\nбыть заняты одинаковыми\nпо типу перками";
+        _craftButtonHintArrow.gameObject.SetActive(!available && craftHintArrow != null);
+        _craftButtonHintText.rectTransform.offsetMax = new Vector2(0f, available ? -3f : -25f);
+        PositionCraftButtonHint();
+        _craftButtonHintPanel.gameObject.SetActive(true);
     }
 
-    private void EnsureCraftButtonInactiveHintView()
+    private void EnsureCraftButtonHintView()
     {
-        if (_craftButtonInactiveHintPanel != null || _canvas == null)
+        if (_craftButtonHintPanel != null || _canvas == null)
         {
             return;
         }
@@ -1505,62 +1512,46 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
             return;
         }
 
-        GameObject panelObject = new("Craft Button Inactive Hint");
+        GameObject panelObject = new("Craft Button Hint");
         panelObject.transform.SetParent(canvasRect, false);
-        _craftButtonInactiveHintPanel = panelObject.AddComponent<RectTransform>();
-        _craftButtonInactiveHintPanel.anchorMin = new Vector2(0.5f, 0.5f);
-        _craftButtonInactiveHintPanel.anchorMax = new Vector2(0.5f, 0.5f);
-        _craftButtonInactiveHintPanel.pivot = new Vector2(0.5f, 1f);
-        _craftButtonInactiveHintPanel.sizeDelta = new Vector2(400f, 124f);
+        _craftButtonHintPanel = panelObject.AddComponent<RectTransform>();
+        _craftButtonHintPanel.anchorMin = _craftButtonHintPanel.anchorMax = new Vector2(0.5f, 0.5f);
+        _craftButtonHintPanel.pivot = new Vector2(0.5f, 1f);
+        _craftButtonHintPanel.sizeDelta = new Vector2(235f, 87f);
 
-        Image panelImage = panelObject.AddComponent<Image>();
-        panelImage.color = new Color(0.031f, 0.059f, 0.133f, 0.92f);
-        panelImage.raycastTarget = false;
-
-        Outline panelOutline = panelObject.AddComponent<Outline>();
-        panelOutline.effectColor = new Color(0.25f, 0.45f, 0.78f, 0.55f);
-        panelOutline.effectDistance = new Vector2(2f, -2f);
-
-        GameObject arrowObject = new("Craft Button Inactive Hint Arrow");
-        arrowObject.transform.SetParent(_craftButtonInactiveHintPanel, false);
-        _craftButtonInactiveHintArrow = arrowObject.AddComponent<Text>();
-        RectTransform arrowRect = _craftButtonInactiveHintArrow.rectTransform;
-        arrowRect.anchorMin = new Vector2(0.5f, 1f);
-        arrowRect.anchorMax = new Vector2(0.5f, 1f);
+        GameObject arrowObject = new("Arrow");
+        arrowObject.transform.SetParent(_craftButtonHintPanel, false);
+        Image arrow = arrowObject.AddComponent<Image>();
+        RectTransform arrowRect = arrow.rectTransform;
+        _craftButtonHintArrow = arrowRect;
+        arrowRect.anchorMin = arrowRect.anchorMax = new Vector2(0.5f, 1f);
         arrowRect.pivot = new Vector2(0.5f, 0.5f);
-        arrowRect.anchoredPosition = new Vector2(0f, -17f);
-        arrowRect.sizeDelta = new Vector2(48f, 24f);
-        _craftButtonInactiveHintArrow.font = _font;
-        _craftButtonInactiveHintArrow.text = "▲";
-        _craftButtonInactiveHintArrow.fontSize = 24;
-        _craftButtonInactiveHintArrow.alignment = TextAnchor.MiddleCenter;
-        _craftButtonInactiveHintArrow.color = new Color(0.478f, 0.851f, 1f, 1f);
-        _craftButtonInactiveHintArrow.raycastTarget = false;
+        arrowRect.anchoredPosition = new Vector2(0f, -9f);
+        arrowRect.sizeDelta = new Vector2(29f, 15f);
+        arrow.sprite = craftHintArrow;
+        arrow.raycastTarget = false;
 
-        GameObject textObject = new("Craft Button Inactive Hint Text");
-        textObject.transform.SetParent(_craftButtonInactiveHintPanel, false);
-        _craftButtonInactiveHintText = textObject.AddComponent<Text>();
-        RectTransform textRect = _craftButtonInactiveHintText.rectTransform;
+        GameObject textObject = new("Craft Button Hint Text");
+        textObject.transform.SetParent(_craftButtonHintPanel, false);
+        _craftButtonHintText = textObject.AddComponent<Text>();
+        RectTransform textRect = _craftButtonHintText.rectTransform;
         textRect.anchorMin = new Vector2(0f, 0f);
         textRect.anchorMax = new Vector2(1f, 1f);
         textRect.pivot = new Vector2(0.5f, 0.5f);
-        textRect.offsetMin = new Vector2(20f, 14f);
-        textRect.offsetMax = new Vector2(-20f, -34f);
-        _craftButtonInactiveHintText.font = _font;
-        _craftButtonInactiveHintText.text = GetHudCraftBlockReason();
-        _craftButtonInactiveHintText.fontSize = 25;
-        _craftButtonInactiveHintText.lineSpacing = 1f;
-        _craftButtonInactiveHintText.alignment = TextAnchor.UpperCenter;
-        _craftButtonInactiveHintText.color = new Color(0.945f, 0.965f, 1f, 1f);
-        _craftButtonInactiveHintText.raycastTarget = false;
-        EnableTextBestFit(_craftButtonInactiveHintText, 20, 25);
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+        _craftButtonHintText.font = energyLabel != null ? energyLabel.font : _font;
+        _craftButtonHintText.alignment = TextAnchor.UpperCenter;
+        _craftButtonHintText.color = new Color(0.945f, 0.965f, 1f, 1f);
+        _craftButtonHintText.raycastTarget = false;
+        EnableTextBestFit(_craftButtonHintText, 13, 19);
 
         SetGameObjectActive(panelObject, false);
     }
 
-    private void PositionCraftButtonInactiveHint()
+    private void PositionCraftButtonHint()
     {
-        if (_craftButtonInactiveHintPanel == null || craftButton == null || _canvas == null)
+        if (_craftButtonHintPanel == null || craftButton == null || _canvas == null)
         {
             return;
         }
@@ -1572,28 +1563,18 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
             return;
         }
 
-        if (_craftButtonInactiveHintPanel.parent != canvasRect)
-        {
-            _craftButtonInactiveHintPanel.SetParent(canvasRect, true);
-        }
-
-        Vector3[] corners = new Vector3[4];
-        buttonRect.GetWorldCorners(corners);
-        Vector3 bottomCenter = (corners[0] + corners[3]) * 0.5f;
+        Vector3 bottomCenter = buttonRect.TransformPoint(new Vector3(buttonRect.rect.center.x, buttonRect.rect.yMin, 0f));
         Camera uiCamera = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
-        Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(uiCamera, bottomCenter) + Vector2.down * 10f;
+        Vector2 screenPoint = RectTransformUtility.WorldToScreenPoint(uiCamera, bottomCenter);
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenPoint, uiCamera, out Vector2 localPoint))
         {
             return;
         }
 
-        Vector2 hintSize = _craftButtonInactiveHintPanel.rect.size;
-        if (hintSize.x <= 0f || hintSize.y <= 0f)
-        {
-            hintSize = _craftButtonInactiveHintPanel.sizeDelta;
-        }
+        Vector2 hintSize = _craftButtonHintPanel.sizeDelta;
 
-        const float margin = 14f;
+        localPoint.y -= 5f;
+        const float margin = 5f;
         Rect canvasBounds = canvasRect.rect;
         float unclampedX = localPoint.x;
         float minX = canvasBounds.xMin + hintSize.x * 0.5f + margin;
@@ -1603,19 +1584,12 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
         localPoint.x = minX > maxX ? 0f : Mathf.Clamp(localPoint.x, minX, maxX);
         localPoint.y = minY > maxY ? 0f : Mathf.Clamp(localPoint.y, minY, maxY);
-        _craftButtonInactiveHintPanel.anchoredPosition = localPoint;
+        _craftButtonHintPanel.anchoredPosition = localPoint;
 
-        if (_craftButtonInactiveHintArrow != null)
-        {
-            RectTransform arrowRect = _craftButtonInactiveHintArrow.rectTransform;
-            float arrowX = Mathf.Clamp(
-                unclampedX - localPoint.x,
-                -hintSize.x * 0.5f + 34f,
-                hintSize.x * 0.5f - 34f);
-            arrowRect.anchoredPosition = new Vector2(arrowX, -17f);
-        }
-
-        _craftButtonInactiveHintPanel.SetAsLastSibling();
+        float arrowLimit = (hintSize.x - _craftButtonHintArrow.sizeDelta.x) * 0.5f;
+        float arrowX = Mathf.Clamp(unclampedX - localPoint.x, -arrowLimit, arrowLimit);
+        _craftButtonHintArrow.anchoredPosition = new Vector2(arrowX, -9f);
+        _craftButtonHintPanel.SetAsLastSibling();
     }
 
     private bool CanOpenCraftFromHud()
@@ -3404,7 +3378,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         return perkId switch
         {
             "perk1" => "Снижает получаемый урон",
-            "perk2" => "Увеличивает количество\nэнергии, получаемой\nс бутылок",
+            "perk2" => "Даёт больше энергии\nпри её сборе",
             _ => "Перетащи в слот HUD или в крафт."
         };
     }
@@ -3561,6 +3535,17 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         ConfigureMenuButtonVisual(continueButton, ElectrobastionMenuButtonVisualStyle.Default);
         ConfigureMenuButtonVisual(settingsButton, ElectrobastionMenuButtonVisualStyle.Default);
         ConfigureMenuButtonVisual(exitButton, ElectrobastionMenuButtonVisualStyle.Danger);
+        _mainMenuChoices = new ElectrobastionMenuButtonVisual[4];
+        Button[] menuButtons = { newGameButton, continueButton, settingsButton, exitButton };
+        for (int i = 0; i < menuButtons.Length; i++)
+        {
+            if (menuButtons[i] != null)
+            {
+                _mainMenuChoices[i] = menuButtons[i].GetComponent<ElectrobastionMenuButtonVisual>();
+                _mainMenuChoices[i].SetSelectionMarker(menuSelectionBolt);
+            }
+        }
+        UpdateMainMenuSelection();
         ConfigureMenuButtonVisual(resumeButton, ElectrobastionMenuButtonVisualStyle.Default);
         ConfigureMenuButtonVisual(pauseSettingsButton, ElectrobastionMenuButtonVisualStyle.Default);
         ConfigureMenuButtonVisual(pauseMainMenuButton, ElectrobastionMenuButtonVisualStyle.Back);
@@ -3571,6 +3556,40 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         ConfigureMenuButtonVisual(endMainMenuButton, ElectrobastionMenuButtonVisualStyle.Framed, menuBackButtonSprite, menuBackButtonHoverSprite);
         ConfigureMenuButtonVisual(confirmExitButton, ElectrobastionMenuButtonVisualStyle.Framed, menuBackButtonSprite, menuBackButtonHoverSprite);
         ConfigureMenuButtonVisual(cancelExitButton, ElectrobastionMenuButtonVisualStyle.Framed, menuBackButtonSprite, menuBackButtonHoverSprite);
+    }
+
+    private void UpdateMainMenuSelection()
+    {
+        if (_mainMenuChoices == null || mainMenuScreen == null || !mainMenuScreen.activeInHierarchy)
+        {
+            return;
+        }
+
+        bool settingsOpen = _currentScreen == ScreenState.Settings && _settingsReturnScreen == ScreenState.MainMenu;
+        ElectrobastionMenuButtonVisual highlight = settingsOpen ? _mainMenuChoices[2] : _mainMenuChoices[0];
+        GameObject selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        foreach (ElectrobastionMenuButtonVisual choice in _mainMenuChoices)
+        {
+            if (choice != null && choice.isActiveAndEnabled && choice.gameObject == selected)
+            {
+                highlight = choice;
+                break;
+            }
+        }
+
+        foreach (ElectrobastionMenuButtonVisual choice in _mainMenuChoices)
+        {
+            if (choice != null && choice.isActiveAndEnabled && choice.HasPointer)
+            {
+                highlight = choice;
+                break;
+            }
+        }
+
+        foreach (ElectrobastionMenuButtonVisual choice in _mainMenuChoices)
+        {
+            choice?.SetActiveHighlight(choice == highlight);
+        }
     }
 
     private static void ConfigureMenuButtonVisual(
@@ -3823,12 +3842,6 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     {
         HidePerkTooltip();
         ClearSettingsBackdrop();
-        if (settingsButton != null)
-        {
-            bool highlight = _currentScreen == ScreenState.Settings && _settingsReturnScreen == ScreenState.MainMenu;
-            settingsButton.GetComponent<ElectrobastionMenuButtonVisual>()?.SetActiveHighlight(highlight);
-        }
-
         SetGameObjectActive(mainMenuScreen, activeScreen == mainMenuScreen);
         SetGameObjectActive(gameScreen, activeScreen == gameScreen);
         SetGameObjectActive(settingsScreen, activeScreen == settingsScreen);
@@ -3954,7 +3967,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
                 ConfigureExistingTowerDurabilityLabel(towerDurabilityLabel);
             }
 
-            EnableTextBestFit(towerDurabilityLabel, 24, 32, true);
+            EnableTextBestFit(towerDurabilityLabel, 26, 36, true);
         }
 
         if (healthBarRoot != null)
@@ -4230,14 +4243,17 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         if (waveLabel != null)
         {
             waveLabel.text = _wave.ToString("00");
+            if (_waveWordRect != null)
+            {
+                float numberWidth = Mathf.Min(waveLabel.preferredWidth, waveLabel.rectTransform.rect.width);
+                _waveWordRect.anchoredPosition = new Vector2(-55f - numberWidth, -41f);
+            }
         }
 
         if (energyLabel != null)
         {
             energyLabel.text = _energy.ToString();
-            energyLabel.color = _energy < 5
-                ? new Color(1f, 0.706f, 0.412f, 1f)
-                : new Color(0.945f, 0.965f, 1f, 1f);
+            energyLabel.color = Color.white;
         }
 
         UpdateEnergyBadgeIcon();
@@ -4258,7 +4274,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         if (towerDurabilityLabel != null)
         {
             int currentDurability = Mathf.CeilToInt(_towerDurability);
-            towerDurabilityLabel.text = $"<b>+</b> {currentDurability}<size=18>/100</size>";
+            towerDurabilityLabel.text = $"<b>+</b> {currentDurability}<size=17>/100</size>";
         }
 
     }
@@ -4375,7 +4391,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
         if (!_craftEnergyPlaced)
         {
-            SetCraftStatus("Перетащи баллон сверху слева");
+            SetCraftStatus("Перетащи энергию из счётчика");
             UpdateCraftButtonState();
             return;
         }
@@ -4955,6 +4971,8 @@ public sealed class ElectrobastionMenuButtonVisual : MonoBehaviour, IPointerEnte
     private bool _hasPointer;
     private bool _pressed;
     private bool _activeHighlight;
+    private Image _selectionMarker;
+    public bool HasPointer => _hasPointer;
     private ElectrobastionMenuButtonVisualStyle _style;
 
     public void Initialize(
@@ -4986,7 +5004,31 @@ public sealed class ElectrobastionMenuButtonVisual : MonoBehaviour, IPointerEnte
 
     public void SetActiveHighlight(bool active)
     {
+        if (_activeHighlight == active)
+        {
+            return;
+        }
+
         _activeHighlight = active;
+        ApplyVisual();
+    }
+
+    public void SetSelectionMarker(Sprite sprite)
+    {
+        if (sprite == null || _text == null)
+        {
+            return;
+        }
+
+        _selectionMarker = new GameObject("Selection Bolt", typeof(Image)).GetComponent<Image>();
+        RectTransform marker = _selectionMarker.rectTransform;
+        marker.SetParent(transform, false);
+        marker.anchorMin = marker.anchorMax = new Vector2(0f, 0.5f);
+        marker.pivot = new Vector2(0f, 0.5f);
+        marker.anchoredPosition = new Vector2(1f, 0f);
+        marker.sizeDelta = new Vector2(28f, 43f);
+        _selectionMarker.sprite = sprite;
+        _selectionMarker.raycastTarget = false;
         ApplyVisual();
     }
 
@@ -5047,8 +5089,14 @@ public sealed class ElectrobastionMenuButtonVisual : MonoBehaviour, IPointerEnte
 
         bool spriteHover = _style == ElectrobastionMenuButtonVisualStyle.Framed && _backgroundSprite != null;
         bool hovered = !spriteHover && (_hasPointer || _pressed);
-        _text.color = _activeHighlight || hovered ? HoverColor : NormalColor;
+        bool selected = _activeHighlight || (_selectionMarker == null && hovered);
+        _text.color = selected ? HoverColor : NormalColor;
         _text.text = _baseText;
+        if (_selectionMarker != null)
+        {
+            _selectionMarker.enabled = selected;
+            _text.rectTransform.offsetMin = new Vector2(selected ? 39f : 0f, _text.rectTransform.offsetMin.y);
+        }
 
         ApplyBackgroundVisual();
     }
