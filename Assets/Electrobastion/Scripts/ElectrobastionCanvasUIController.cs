@@ -281,6 +281,11 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     public bool AllowsBastionShooting =>
         _hasStartedSession && (_currentScreen == ScreenState.Game || _currentScreen == ScreenState.Craft);
 
+    internal bool IsBenchmarkMenu => _currentScreen == ScreenState.MainMenu && !_hasStartedSession;
+    internal bool IsBenchmarkWaveOne => _currentScreen == ScreenState.Game && _hasStartedSession && _wave == 1;
+    internal int BenchmarkEnergy => _energy;
+    internal float BenchmarkDurability => _towerDurability;
+
     private void Awake()
     {
         _canvas = GetComponentInParent<Canvas>();

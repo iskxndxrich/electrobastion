@@ -105,15 +105,29 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
             return;
         }
 
+        TryFireAt(aimPoint);
+    }
+
+    internal bool TryFireBenchmarkShot(Vector3 aimPoint)
+    {
+        // The benchmark supplies a world point, not fake pointer input.
+        return isActiveAndEnabled && projectilePrefab != null && !ShouldBlockShooting() &&
+               uiController != null && uiController.AllowsBastionShooting &&
+               Time.time >= _nextFireTime && TryFireAt(aimPoint);
+    }
+
+    private bool TryFireAt(Vector3 aimPoint)
+    {
         if (uiController != null && !uiController.TrySpendEnergy(energyCostPerShot))
         {
-            return;
+            return false;
         }
 
         RotateToward(aimPoint);
         ShootAt(aimPoint);
 
         _nextFireTime = Time.time + Mathf.Max(0.01f, fireCooldown);
+        return true;
     }
 
     private void ResolveUiController()
