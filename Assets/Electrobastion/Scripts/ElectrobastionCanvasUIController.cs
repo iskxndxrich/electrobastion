@@ -245,6 +245,11 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     private RectTransform _craftButtonHintArrow;
     private Text _craftButtonHintText;
     private RectTransform _waveWordRect;
+    private int? _hudWave, _hudEnergy, _hudDurability;
+    private float _hudWaveLayoutWidth = float.NaN;
+    private Font _hudWaveLayoutFont;
+    private GameObject _hudEnergyBadge;
+    private bool _hudEnergyBadgeHasEnergy;
     private ElectrobastionMenuButtonVisual[] _mainMenuChoices;
     private RectTransform _perkTooltipPanel;
     private RawImage _perkTooltipIcon;
@@ -430,6 +435,9 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
                     EnableTextBestFit(waveWordText, 22, 29, true);
                 }
             }
+
+            _hudWaveLayoutWidth = float.NaN;
+            UpdateWaveHud();
         }
 
         if (energyLabel != null)
@@ -2638,18 +2646,23 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
         // At zero energy keep a faint bottle silhouette in the badge frame instead of an empty hole.
         bool hasEnergy = _energy > 0;
-        energyBadgeIconObject.SetActive(true);
-
-        Image image = energyBadgeIconObject.GetComponent<Image>();
-        if (image != null)
+        if (_hudEnergyBadge != energyBadgeIconObject || _hudEnergyBadgeHasEnergy != hasEnergy)
         {
-            image.enabled = true;
+            _hudEnergyBadge = energyBadgeIconObject;
+            _hudEnergyBadgeHasEnergy = hasEnergy;
+            energyBadgeIconObject.SetActive(true);
 
-            Color color = image.color;
-            color.a = hasEnergy ? 1f : 0.22f;
-            image.color = color;
+            Image image = energyBadgeIconObject.GetComponent<Image>();
+            if (image != null)
+            {
+                image.enabled = true;
 
-            image.raycastTarget = false;
+                Color color = image.color;
+                color.a = hasEnergy ? 1f : 0.22f;
+                image.color = color;
+
+                image.raycastTarget = false;
+            }
         }
 
         if (!hasEnergy)
@@ -4279,20 +4292,37 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         }
     }
 
-    private void UpdateHud()
+    private void UpdateWaveHud()
     {
-        if (waveLabel != null)
+        if (waveLabel == null) return;
+
+        bool waveChanged = _hudWave != _wave;
+        if (waveChanged)
         {
+            _hudWave = _wave;
             waveLabel.text = _wave.ToString("00");
-            if (_waveWordRect != null)
-            {
-                float numberWidth = Mathf.Min(waveLabel.preferredWidth, waveLabel.rectTransform.rect.width);
-                _waveWordRect.anchoredPosition = new Vector2(-55f - numberWidth, -41f);
-            }
         }
 
-        if (energyLabel != null)
+        if (_waveWordRect == null) return;
+
+        float width = waveLabel.rectTransform.rect.width;
+        Font font = waveLabel.font;
+        if (waveChanged || width != _hudWaveLayoutWidth || font != _hudWaveLayoutFont)
         {
+            _hudWaveLayoutWidth = width;
+            _hudWaveLayoutFont = font;
+            float numberWidth = Mathf.Min(waveLabel.preferredWidth, width);
+            _waveWordRect.anchoredPosition = new Vector2(-55f - numberWidth, -41f);
+        }
+    }
+
+    private void UpdateHud()
+    {
+        UpdateWaveHud();
+
+        if (energyLabel != null && _hudEnergy != _energy)
+        {
+            _hudEnergy = _energy;
             energyLabel.text = _energy.ToString();
             energyLabel.color = Color.white;
         }
@@ -4315,7 +4345,11 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         if (towerDurabilityLabel != null)
         {
             int currentDurability = Mathf.CeilToInt(_towerDurability);
-            towerDurabilityLabel.text = $"<b>+</b> {currentDurability}<size=17>/100</size>";
+            if (_hudDurability != currentDurability)
+            {
+                _hudDurability = currentDurability;
+                towerDurabilityLabel.text = $"<b>+</b> {currentDurability}<size=17>/100</size>";
+            }
         }
 
     }

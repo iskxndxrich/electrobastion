@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -37,6 +38,7 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
     public int muzzleFlashBurstCount = 7;
     public float muzzleFlashLifetime = 0.095f;
 
+    private readonly List<ElectrobastionMuzzleFlash> _muzzleFlashes = new(1);
     private float _nextFireTime;
     private Material _muzzleFlashMaterial;
 
@@ -62,6 +64,11 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
 
     private void OnDestroy()
     {
+        foreach (ElectrobastionMuzzleFlash flash in _muzzleFlashes)
+        {
+            if (flash != null) Destroy(flash.gameObject);
+        }
+
         if (_muzzleFlashMaterial != null)
         {
             Destroy(_muzzleFlashMaterial);
@@ -345,13 +352,34 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
             return;
         }
 
+        Quaternion rotation = Quaternion.LookRotation(
+            direction.sqrMagnitude <= 0.001f ? origin.forward : direction, Vector3.up);
+        for (int i = 0; i < _muzzleFlashes.Count; i++)
+        {
+            ElectrobastionMuzzleFlash available = _muzzleFlashes[i];
+            if (available != null && available.gameObject.activeSelf) continue;
+
+            if (available == null)
+            {
+                available = CreateMuzzleFlash();
+                _muzzleFlashes[i] = available;
+            }
+            available.Play(origin.position, rotation);
+            return;
+        }
+
+        ElectrobastionMuzzleFlash flash = CreateMuzzleFlash();
+        _muzzleFlashes.Add(flash);
+        flash.Play(origin.position, rotation);
+    }
+
+    private ElectrobastionMuzzleFlash CreateMuzzleFlash()
+    {
+        // Leave it unparented so its light does not follow later turret rotations.
         GameObject flashObject = new("Bastion Muzzle Flash");
-        flashObject.transform.SetPositionAndRotation(
-            origin.position,
-            Quaternion.LookRotation(direction.sqrMagnitude <= 0.001f ? origin.forward : direction, Vector3.up));
+        flashObject.SetActive(false);
 
         ParticleSystem particles = flashObject.AddComponent<ParticleSystem>();
-        particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         ParticleSystem.MainModule main = particles.main;
         main.duration = 0.08f;
@@ -409,16 +437,13 @@ public sealed class ElectrobastionBastionShooter : MonoBehaviour
         Light flashLight = flashObject.AddComponent<Light>();
         flashLight.type = LightType.Point;
         flashLight.color = Color.Lerp(muzzleFlashInnerColor, muzzleFlashOuterColor, 0.35f);
-        flashLight.intensity = 10f;
         flashLight.range = 3.6f;
         flashLight.shadows = LightShadows.None;
         flashLight.renderMode = LightRenderMode.ForcePixel;
-        ElectrobastionFadeLight fade = flashObject.AddComponent<ElectrobastionFadeLight>();
-        fade.peakIntensity = 10f;
-        fade.lifetime = 0.075f;
 
-        particles.Play();
-        Destroy(flashObject, Mathf.Max(0.2f, muzzleFlashLifetime));
+        ElectrobastionMuzzleFlash flash = flashObject.AddComponent<ElectrobastionMuzzleFlash>();
+        flash.Initialize(particles, flashLight);
+        return flash;
     }
 
     private Material GetMuzzleFlashMaterial()
