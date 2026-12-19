@@ -2999,7 +2999,7 @@ MonoBehaviour:
   craftResultSlot: {fileID: 1980727671}
   perk1Texture: {fileID: 2800000, guid: 9e8bbdaab836df1419d5983c98d378a5, type: 3}
   perk2Texture: {fileID: 2800000, guid: 14e96ccbbc46d4048b0972e3f0f4d48d, type: 3}
-  worldCamera: {fileID: 0}
+  worldCamera: {fileID: 1021215395}
   perk1WorldPrefab: {fileID: 8533116322450317344, guid: 9bfd19cb35db64a43aace0d0df933849, type: 3}
   perk2WorldPrefab: {fileID: 1539202323129132589, guid: 110565d0d34ff1b48aa07b53daecfd99, type: 3}
   perk1DragTemplate: {fileID: 1308035666}
@@ -4373,7 +4373,7 @@ Camera:
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 4294967039
   m_RenderingPath: -1
   m_TargetTexture: {fileID: 0}
   m_TargetDisplay: 0

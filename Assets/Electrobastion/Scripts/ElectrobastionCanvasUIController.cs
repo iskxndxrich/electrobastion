@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -206,6 +207,11 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
     private int _energy;
     private float _towerDurability;
     private ElectrobastionCameraShake _cameraShake;
+    private Camera _menuSuppressedCamera;
+    private UniversalAdditionalCameraData _menuSuppressedCameraData;
+    private int _menuSavedCullingMask;
+    private bool _menuSavedShadows, _menuSavedPost;
+    private CameraOverrideOption _menuSavedDepth, _menuSavedColor;
     private bool _hasStartedSession;
     private static bool _startGameAfterSceneReload;
     private float _toastHideAt;
@@ -935,6 +941,7 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
 
     private void OnDestroy()
     {
+        RestoreWorldRendering();
         StopEnergyBadgePulse();
 
         if (_sliderKnobSprite != null)
@@ -3904,7 +3911,56 @@ public sealed class ElectrobastionCanvasUIController : MonoBehaviour
         SetGameObjectActive(craftScreen, false);
         SetGameObjectActive(nextWaveScreen, false);
         SetGameObjectActive(exitConfirmScreen, false);
+        SetMenuWorldRendering(activeScreen);
         UpdateEnergyBadgePulse();
+    }
+
+    private void SetMenuWorldRendering(GameObject baseScreen)
+    {
+        // Settings and exit confirmation keep the same opaque menu backdrop.
+        bool covered = baseScreen == mainMenuScreen && _canvas != null &&
+            _canvas.renderMode == RenderMode.ScreenSpaceOverlay && mainMenuBackgroundImage != null &&
+            mainMenuBackgroundImage.isActiveAndEnabled && mainMenuBackgroundImage.texture != null &&
+            mainMenuBackgroundImage.color.a >= 1f;
+        if (!covered)
+        {
+            RestoreWorldRendering();
+            return;
+        }
+        if (worldCamera == null || _menuSuppressedCamera == worldCamera) return;
+
+        RestoreWorldRendering();
+        _menuSuppressedCamera = worldCamera;
+        _menuSavedCullingMask = worldCamera.cullingMask;
+        worldCamera.cullingMask = 0; // Keep Camera.main and overlay composition alive.
+        if (worldCamera.TryGetComponent(out _menuSuppressedCameraData))
+        {
+            _menuSavedShadows = _menuSuppressedCameraData.renderShadows;
+            _menuSavedPost = _menuSuppressedCameraData.renderPostProcessing;
+            _menuSavedDepth = _menuSuppressedCameraData.requiresDepthOption;
+            _menuSavedColor = _menuSuppressedCameraData.requiresColorOption;
+            _menuSuppressedCameraData.renderShadows = false;
+            _menuSuppressedCameraData.renderPostProcessing = false;
+            _menuSuppressedCameraData.requiresDepthOption = CameraOverrideOption.Off;
+            _menuSuppressedCameraData.requiresColorOption = CameraOverrideOption.Off;
+        }
+    }
+
+    private void RestoreWorldRendering()
+    {
+        if (_menuSuppressedCamera != null)
+        {
+            _menuSuppressedCamera.cullingMask = _menuSavedCullingMask;
+        }
+        if (_menuSuppressedCameraData != null)
+        {
+            _menuSuppressedCameraData.renderShadows = _menuSavedShadows;
+            _menuSuppressedCameraData.renderPostProcessing = _menuSavedPost;
+            _menuSuppressedCameraData.requiresDepthOption = _menuSavedDepth;
+            _menuSuppressedCameraData.requiresColorOption = _menuSavedColor;
+        }
+        _menuSuppressedCamera = null;
+        _menuSuppressedCameraData = null;
     }
 
     private void SetOverlay(GameObject baseScreen, GameObject overlayScreen)

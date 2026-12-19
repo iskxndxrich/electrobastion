@@ -53,8 +53,6 @@ public sealed class ElectrobastionTurretShowcase : MonoBehaviour
     private Camera _showcaseCamera;
     private Transform _rigRoot;
     private Transform _spinRoot;
-    private Camera _mainCamera;
-    private int _mainCameraMaskBefore;
     private bool _initialized;
 
     private void Awake()
@@ -62,14 +60,14 @@ public sealed class ElectrobastionTurretShowcase : MonoBehaviour
         BuildStage();
     }
 
+    private void OnDisable()
+    {
+        // The detached rig is not disabled automatically with the menu hierarchy.
+        SetRigVisible(false);
+    }
+
     private void OnDestroy()
     {
-        if (_mainCamera != null)
-        {
-            _mainCamera.cullingMask = _mainCameraMaskBefore;
-            _mainCamera = null;
-        }
-
         if (_showcaseCamera != null)
         {
             _showcaseCamera.targetTexture = null;
@@ -126,14 +124,6 @@ public sealed class ElectrobastionTurretShowcase : MonoBehaviour
             autoGenerateMips = false
         };
         _renderTexture.Create();
-
-        // The stage lives far below the arena; the main camera also drops the showcase layer from its mask.
-        _mainCamera = Camera.main;
-        if (_mainCamera != null)
-        {
-            _mainCameraMaskBefore = _mainCamera.cullingMask;
-            _mainCamera.cullingMask &= ~(1 << layer);
-        }
 
         var rigObject = new GameObject("Turret Showcase Rig");
         rigObject.layer = layer;
@@ -251,6 +241,16 @@ public sealed class ElectrobastionTurretShowcase : MonoBehaviour
         }
 
         bool visible = display != null && display.isActiveAndEnabled;
+        SetRigVisible(visible);
+
+        if (visible && _spinRoot != null)
+        {
+            _spinRoot.Rotate(0f, idleSpinSpeed * Time.unscaledDeltaTime, 0f, Space.Self);
+        }
+    }
+
+    private void SetRigVisible(bool visible)
+    {
         if (_showcaseCamera != null && _showcaseCamera.enabled != visible)
         {
             _showcaseCamera.enabled = visible;
@@ -265,11 +265,6 @@ public sealed class ElectrobastionTurretShowcase : MonoBehaviour
             {
                 rigLight.enabled = visible;
             }
-        }
-
-        if (visible && _spinRoot != null)
-        {
-            _spinRoot.Rotate(0f, idleSpinSpeed * Time.unscaledDeltaTime, 0f, Space.Self);
         }
     }
 
