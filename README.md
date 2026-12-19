@@ -40,11 +40,8 @@ Assets/
 │   └── *.prefab             # Enemy, Bastion Projectile, Energy, Perk 1, Perk 2
 ├── Materials/               # материалы игры (бастион, враг, энергия, перки, земля, снаряд)
 ├── Settings/                # профили URP (PC_RPAsset, Mobile_RPAsset), рендереры, Volume
-├── Screenshots/             # скриншоты игры
-└── MOIIP_Lab1..MOIIP_Lab5/  # учебные стенды по лабораторным работам (см. ниже)
+└── Screenshots/             # скриншоты игры
 ```
-
-Учебные стенды `MOIIP_Lab1..5` — самостоятельные демо по темам курса (профайлер, архитектура, освещение и LOD, поиск пути A*/Dijkstra, пулинг объектов). У каждого своя сцена (`ProfilerLab`, `Lab2Architecture`, `Lab3LightingBench`, `Lab4PathfindingDemo`, `Lab5MemoryBench`), свои скрипты и README; в Build Settings их нет, в сборку игры они не входят.
 
 ## Как запустить
 
